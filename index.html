@@ -4,7 +4,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>ClipForge AI</title>
+
+  <title>ClipForge AI - Create, Clip, Publish</title>
+
+  <meta name="description"
+    content="ClipForge AI is an AI video generator and video clipping platform.">
+
+  <meta name="theme-color" content="#0b0d14">
 
   <style>
     * {
@@ -27,6 +33,9 @@
       padding: 18px 20px;
       border-bottom: 1px solid #252735;
       background: #11131c;
+      position: sticky;
+      top: 0;
+      z-index: 10;
     }
 
     .logo {
@@ -35,7 +44,7 @@
     }
 
     .logo span {
-      color: #8b5cf6;
+      color: #a78bfa;
     }
 
     .status {
@@ -110,7 +119,7 @@
     .panel p {
       color: #a1a1aa;
       font-size: 13px;
-      line-height: 1.5;
+      line-height: 1.6;
       margin-bottom: 18px;
     }
 
@@ -136,7 +145,7 @@
     }
 
     textarea {
-      min-height: 110px;
+      min-height: 120px;
       resize: vertical;
     }
 
@@ -165,8 +174,21 @@
       margin-top: 5px;
     }
 
-    .primary:active {
-      transform: scale(0.99);
+    .primary:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+
+    .secondary {
+      width: 100%;
+      padding: 13px;
+      border: 1px solid #45465b;
+      border-radius: 10px;
+      background: #202031;
+      color: white;
+      font-size: 14px;
+      cursor: pointer;
+      margin-top: 10px;
     }
 
     .upload {
@@ -190,15 +212,40 @@
     .notice {
       background: #202031;
       color: #c4b5fd;
-      padding: 12px;
+      padding: 14px;
       border-radius: 10px;
-      font-size: 12px;
-      line-height: 1.5;
+      font-size: 13px;
+      line-height: 1.6;
       margin-top: 16px;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+
+    .result {
+      background: #0d0f17;
+      border: 1px solid #343748;
+      border-radius: 12px;
+      padding: 15px;
+      margin-top: 18px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      line-height: 1.7;
+      font-size: 14px;
+      display: none;
+    }
+
+    .result.show {
+      display: block;
+    }
+
+    .result-title {
+      color: #c4b5fd;
+      font-size: 16px;
+      margin-bottom: 12px;
     }
 
     .hidden {
-      display: none;
+      display: none !important;
     }
 
     .features {
@@ -254,7 +301,7 @@
 
 <header>
   <div class="logo">ClipForge <span>AI</span></div>
-  <div class="status">Prototype</div>
+  <div class="status">AI Prototype</div>
 </header>
 
 <main>
@@ -262,36 +309,56 @@
   <section class="hero">
     <h1>Create videos with <span>AI</span></h1>
     <p>
-      Generate original videos from topics or turn long videos
-      into engaging short clips.
+      Generate video scripts from topics or prepare
+      long videos for short-form content.
     </p>
   </section>
 
   <div class="tabs">
-    <button class="tab active" id="generatorTab"
+
+    <button
+      class="tab active"
+      id="generatorTab"
       onclick="showMode('generator')">
       ✨ AI Generator
     </button>
 
-    <button class="tab" id="clipperTab"
+    <button
+      class="tab"
+      id="clipperTab"
       onclick="showMode('clipper')">
       🎬 AI Clipper
     </button>
+
   </div>
+
+  <!-- AI GENERATOR -->
 
   <section class="panel" id="generatorPanel">
 
     <h2>Generate a video</h2>
-    <p>Tell ClipForge AI what video you want to create.</p>
 
-    <label for="topic">Video topic or idea</label>
+    <p>
+      Enter a topic and let AI create a script
+      and scene plan for your video.
+    </p>
 
-    <textarea id="topic"
+    <label for="topic">
+      Video topic or idea
+    </label>
+
+    <textarea
+      id="topic"
+      maxlength="600"
       placeholder="Example: The mysterious secrets of the human brain..."></textarea>
 
     <div class="options">
+
       <div>
-        <label for="duration">Video duration</label>
+        <label for="duration">
+          Video duration
+        </label>
+
         <select id="duration">
           <option value="30">30 seconds</option>
           <option value="60" selected>60 seconds</option>
@@ -301,7 +368,10 @@
       </div>
 
       <div>
-        <label for="style">Video style</label>
+        <label for="style">
+          Video style
+        </label>
+
         <select id="style">
           <option>Cinematic</option>
           <option>Documentary</option>
@@ -310,25 +380,53 @@
           <option>News</option>
         </select>
       </div>
+
     </div>
 
-    <button class="primary" onclick="generateVideo()">
-      ✨ Generate Video
+    <button
+      class="primary"
+      id="generateButton"
+      onclick="generateVideo()">
+      ✨ Generate Script
+    </button>
+
+    <div
+      class="result"
+      id="scriptResult"
+      aria-live="polite">
+    </div>
+
+    <button
+      class="secondary hidden"
+      id="copyScriptButton"
+      onclick="copyScript()">
+      Copy Script
     </button>
 
   </section>
 
+  <!-- AI CLIPPER -->
+
   <section class="panel hidden" id="clipperPanel">
 
     <h2>Turn long videos into clips</h2>
-    <p>Paste a YouTube link or select a video file.</p>
 
-    <label for="youtubeLink">YouTube video link</label>
+    <p>
+      Paste a YouTube link or select a video file.
+    </p>
 
-    <input type="url" id="youtubeLink"
+    <label for="youtubeLink">
+      YouTube video link
+    </label>
+
+    <input
+      type="url"
+      id="youtubeLink"
       placeholder="https://www.youtube.com/watch?v=...">
 
-    <button class="primary" onclick="analyzeLink()">
+    <button
+      class="primary"
+      onclick="analyzeLink()">
       Find Best Clips
     </button>
 
@@ -338,36 +436,56 @@
 
     <label class="upload">
       Upload a video from your phone
-      <input type="file" id="videoFile"
+
+      <input
+        type="file"
+        id="videoFile"
         accept="video/*">
     </label>
 
-    <button class="primary" onclick="uploadVideo()">
+    <button
+      class="primary"
+      onclick="uploadVideo()">
       Process Uploaded Video
     </button>
 
   </section>
 
-  <div class="notice" id="message">
-    Welcome to ClipForge AI. Your video creation dashboard
-    is ready for development.
+  <!-- STATUS MESSAGE -->
+
+  <div
+    class="notice"
+    id="message"
+    aria-live="polite">
+    Welcome to ClipForge AI.
+    Your creator dashboard is ready.
   </div>
 
+  <!-- FEATURES -->
+
   <section class="features">
+
     <div class="feature">
       <strong>🎙 AI Narration</strong>
-      <span>Generate voiceovers for your videos.</span>
+      <span>
+        Generate voiceovers for your videos.
+      </span>
     </div>
 
     <div class="feature">
       <strong>📝 Auto Captions</strong>
-      <span>Create subtitles for short videos.</span>
+      <span>
+        Create subtitles for short videos.
+      </span>
     </div>
 
     <div class="feature">
       <strong>📱 Social Publishing</strong>
-      <span>Prepare content for your social accounts.</span>
+      <span>
+        Prepare content for your social accounts.
+      </span>
     </div>
+
   </section>
 
 </main>
@@ -377,66 +495,243 @@
 </footer>
 
 <script>
+
+  // YOUR CLOUDFLARE WORKER URL
+  const API_URL =
+    "https://clipforge-ai-api.bangzoviper.workers.dev";
+
+  let lastScript = "";
+
+  // SWITCH BETWEEN GENERATOR AND CLIPPER
+
   function showMode(mode) {
+
     const generator = mode === "generator";
 
-    document.getElementById("generatorPanel")
+    document
+      .getElementById("generatorPanel")
       .classList.toggle("hidden", !generator);
 
-    document.getElementById("clipperPanel")
+    document
+      .getElementById("clipperPanel")
       .classList.toggle("hidden", generator);
 
-    document.getElementById("generatorTab")
+    document
+      .getElementById("generatorTab")
       .classList.toggle("active", generator);
 
-    document.getElementById("clipperTab")
+    document
+      .getElementById("clipperTab")
       .classList.toggle("active", !generator);
 
     document.getElementById("message").textContent =
       generator
-        ? "AI Generator selected. The generation engine will be added next."
-        : "AI Clipper selected. Video processing will be added next.";
+        ? "AI Generator selected. Enter a topic to create a script."
+        : "AI Clipper selected. Video processing will be connected next.";
   }
 
-  function generateVideo() {
-    const topic = document.getElementById("topic").value.trim();
+  // GENERATE AI SCRIPT
+
+  async function generateVideo() {
+
+    const topic =
+      document.getElementById("topic").value.trim();
+
+    const duration =
+      Number(document.getElementById("duration").value);
+
+    const style =
+      document.getElementById("style").value;
+
+    const message =
+      document.getElementById("message");
+
+    const button =
+      document.getElementById("generateButton");
+
+    const resultBox =
+      document.getElementById("scriptResult");
+
+    const copyButton =
+      document.getElementById("copyScriptButton");
 
     if (!topic) {
-      document.getElementById("message").textContent =
+      message.textContent =
         "Please enter a video topic first.";
       return;
     }
 
-    document.getElementById("message").textContent =
-      "Your topic has been entered. The AI generation engine is not connected yet.";
+    if (topic.length > 600) {
+      message.textContent =
+        "Your topic is too long. Please shorten it.";
+      return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Generating script...";
+
+    resultBox.classList.remove("show");
+    copyButton.classList.add("hidden");
+
+    message.textContent =
+      "ClipForge AI is writing your script. Please wait...";
+
+    try {
+
+      const response = await fetch(
+        API_URL + "/generate-script",
+        {
+          method: "POST",
+
+          headers: {
+            "Content-Type": "application/json"
+          },
+
+          body: JSON.stringify({
+            topic: topic,
+            duration: duration,
+            style: style
+          })
+        }
+      );
+
+      let data;
+
+      try {
+        data = await response.json();
+      } catch {
+        throw new Error(
+          "The backend returned an invalid response."
+        );
+      }
+
+      if (!response.ok) {
+        throw new Error(
+          data.details ||
+          data.error ||
+          "The AI request failed."
+        );
+      }
+
+      if (!data.script) {
+        throw new Error(
+          "The AI returned an empty script."
+        );
+      }
+
+      lastScript = data.script;
+
+      resultBox.textContent = lastScript;
+      resultBox.classList.add("show");
+
+      copyButton.classList.remove("hidden");
+
+      message.textContent =
+        "Your AI script has been generated successfully!";
+
+    } catch (error) {
+
+      message.textContent =
+        "Could not generate your script.\n\n" +
+        error.message +
+        "\n\nCheck your Worker URL, API key and deployment.";
+
+    } finally {
+
+      button.disabled = false;
+      button.textContent = "✨ Generate Script";
+
+    }
   }
 
+  // COPY GENERATED SCRIPT
+
+  async function copyScript() {
+
+    if (!lastScript) {
+      return;
+    }
+
+    try {
+
+      await navigator.clipboard.writeText(lastScript);
+
+      document.getElementById("message").textContent =
+        "Script copied successfully.";
+
+    } catch {
+
+      document.getElementById("message").textContent =
+        "Copy is unavailable. You can select the script and copy it manually.";
+
+    }
+  }
+
+  // CHECK YOUTUBE LINK
+
   function analyzeLink() {
-    const link = document.getElementById("youtubeLink").value.trim();
+
+    const link =
+      document.getElementById("youtubeLink").value.trim();
+
+    const message =
+      document.getElementById("message");
 
     if (!link) {
-      document.getElementById("message").textContent =
+      message.textContent =
         "Please paste a YouTube link first.";
       return;
     }
 
-    document.getElementById("message").textContent =
-      "Link received. YouTube video analysis will be connected in a later step.";
+    let parsedURL;
+
+    try {
+      parsedURL = new URL(link);
+    } catch {
+      message.textContent =
+        "Please enter a valid video link.";
+      return;
+    }
+
+    const host = parsedURL.hostname
+      .replace(/^www\./, "");
+
+    if (
+      host !== "youtube.com" &&
+      host !== "m.youtube.com" &&
+      host !== "youtu.be"
+    ) {
+      message.textContent =
+        "Please enter a YouTube video link.";
+      return;
+    }
+
+    message.textContent =
+      "YouTube link received. The video import and clipping engine will be connected next.";
   }
 
+  // SELECT VIDEO FROM PHONE
+
   function uploadVideo() {
-    const file = document.getElementById("videoFile").files[0];
+
+    const file =
+      document.getElementById("videoFile").files[0];
+
+    const message =
+      document.getElementById("message");
 
     if (!file) {
-      document.getElementById("message").textContent =
+      message.textContent =
         "Please select a video from your phone first.";
       return;
     }
 
-    document.getElementById("message").textContent =
+    message.textContent =
       "Selected video: " + file.name +
-      ". The video processing engine will be added next.";
+      ". The video processing engine will be connected next.";
+
   }
+
 </script>
 
 </body>
